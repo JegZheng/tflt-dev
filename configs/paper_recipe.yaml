@@ -1,0 +1,53 @@
+name: paper_main_recipe
+description: >
+  Paper-oriented recipe file. The paper reports a training-free mid-layer loop
+  recipe with block-mode for dense models and layer-mode for MoE models. Use this
+  file as a starting point for the paper's model/task sweeps; check installed
+  lm-eval task names before launching full runs.
+
+defaults:
+  dtype: bfloat16
+  device: cuda:0
+  trust_remote_code: true
+  attn_implementation: sdpa
+  num_fewshot: 0
+  add_bos_token: false
+  confirm_run_unsafe_code: true
+  tasks:
+    - arc_challenge
+    - openbookqa
+    - commonsense_qa
+    - mmlu_pro
+    - gpqa_main
+
+runs:
+  - tag: qwen3_4b_instruct_paper_baseline
+    model: Qwen/Qwen3-4B-Instruct
+    batch_size: 8
+
+  - tag: qwen3_4b_instruct_mid4_block_rk
+    model: Qwen/Qwen3-4B-Instruct
+    batch_size: 8
+    loop:
+      loop_indices: [15, 16, 17, 18]
+      K: 2
+      strategy: euler
+      loop_mode: block
+      cache_strategy: first
+      decode_mode: bypass
+
+  - tag: qwen3_30b_a3b_instruct_paper_baseline
+    model: Qwen/Qwen3-30B-A3B-Instruct
+    batch_size: 1
+
+  - tag: qwen3_30b_a3b_instruct_mid4_layer_rk
+    model: Qwen/Qwen3-30B-A3B-Instruct
+    batch_size: 1
+    loop:
+      loop_indices: [22, 23, 24, 25]
+      K: 2
+      strategy: euler
+      loop_mode: layer
+      cache_strategy: first
+      decode_mode: bypass
+

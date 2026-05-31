@@ -1,0 +1,30 @@
+name: local_smoke
+description: Small task config for validating the pipeline before full reproduction.
+
+defaults:
+  dtype: bfloat16
+  device: cuda:0
+  trust_remote_code: true
+  attn_implementation: sdpa
+  num_fewshot: 0
+  limit: 5
+  tasks:
+    - sciq
+
+runs:
+  - tag: q4b_smoke_baseline
+    model: Qwen/Qwen3-4B-Base
+    batch_size: 1
+
+  - tag: q4b_smoke_loop
+    model: Qwen/Qwen3-4B-Base
+    batch_size: 1
+    loop:
+      loop_indices: [15, 16, 17, 18]
+      K: 2
+      strategy: block_anchored
+      anchor_beta: 0.5
+      cache_strategy: first
+      decode_mode: bypass
+      loop_mode: block
+

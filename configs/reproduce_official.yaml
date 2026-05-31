@@ -1,0 +1,65 @@
+name: qwen3_official_16_task
+description: >
+  Matches the public reproduction script in L-z-Chen/Training-Free-Looped-Transformer:
+  Qwen3-4B-Base and Qwen3-30B-A3B, 16 zero-shot lm-eval tasks, block_anchored
+  K=6, beta=0.5, cache_strategy=first.
+
+defaults:
+  dtype: bfloat16
+  device: cuda:0
+  trust_remote_code: true
+  attn_implementation: sdpa
+  num_fewshot: 0
+  add_bos_token: false
+  confirm_run_unsafe_code: true
+  tasks:
+    - arc_easy
+    - arc_challenge
+    - hellaswag
+    - piqa
+    - winogrande
+    - lambada_openai
+    - sciq
+    - openbookqa
+    - commonsense_qa
+    - truthfulqa_mc1
+    - mmlu_elementary_mathematics
+    - mmlu_high_school_mathematics
+    - mmlu_high_school_physics
+    - mmlu_college_mathematics
+    - mmlu_formal_logic
+    - mmlu_abstract_algebra
+
+runs:
+  - tag: q4b_baseline_16t
+    model: Qwen/Qwen3-4B-Base
+    batch_size: 8
+
+  - tag: q4b_blkanc_K6_b050_p1518_16t
+    model: Qwen/Qwen3-4B-Base
+    batch_size: 8
+    loop:
+      loop_indices: [15, 16, 17, 18]
+      K: 6
+      strategy: block_anchored
+      anchor_beta: 0.5
+      cache_strategy: first
+      decode_mode: bypass
+      loop_mode: block
+
+  - tag: q30b_baseline_16t
+    model: Qwen/Qwen3-30B-A3B
+    batch_size: 1
+
+  - tag: q30b_blkanc_K6_b050_p2225_16t
+    model: Qwen/Qwen3-30B-A3B
+    batch_size: 1
+    loop:
+      loop_indices: [22, 23, 24, 25]
+      K: 6
+      strategy: block_anchored
+      anchor_beta: 0.5
+      cache_strategy: first
+      decode_mode: bypass
+      loop_mode: block
+
